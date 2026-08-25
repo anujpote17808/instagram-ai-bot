@@ -7,7 +7,7 @@ app.use(express.json());
 app.use(express.static("public"));
 
 const PORT = process.env.PORT || 3000;
-const OLLAMA_URL = process.env.OLLAMA_URL;
+const OLLAMA_URL = process.env.OLLAMA_URL || "https://ollama.com";
 
 app.listen(PORT, "0.0.0.0", () => {
     console.log(`Server running on port ${PORT}`);
@@ -56,16 +56,17 @@ ${prompt}
 `;
 
         const response = await fetch(`${OLLAMA_URL}/api/generate`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                model: "llama3.2",
-                prompt: fullPrompt,
-                stream: false
-            })
-        });
+    method: "POST",
+    headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${process.env.OLLAMA_API_KEY}`s
+    },
+    body: JSON.stringify({
+        model: process.env.OLLAMA_MODEL || "gpt-oss:20b",
+        prompt: prompt,
+        stream: false
+    })
+});
 
         if (!response.ok) {
             const errorText = await response.text();
