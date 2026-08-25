@@ -59,7 +59,7 @@ ${prompt}
     method: "POST",
     headers: {
         "Content-Type": "application/json",
-        "Authorization": `Bearer ${process.env.OLLAMA_API_KEY}`s
+        "Authorization": `Bearer ${process.env.OLLAMA_API_KEY}`
     },
     body: JSON.stringify({
         model: process.env.OLLAMA_MODEL || "gpt-oss:20b",
