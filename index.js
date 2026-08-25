@@ -7,11 +7,9 @@ app.use(express.json());
 app.use(express.static("public"));
 
 const PORT = process.env.PORT || 3000;
-const OLLAMA_URL = process.env.OLLAMA_URL || "https://ollama.com";
 
-app.listen(PORT, "0.0.0.0", () => {
-    console.log(`Server running on port ${PORT}`);
-});
+const OLLAMA_URL = "https://ollama.com/api/chat";
+
 app.post("/api/chat", async (req, res) => {
     try {
         const { prompt } = req.body;
@@ -22,68 +20,45 @@ app.post("/api/chat", async (req, res) => {
             });
         }
 
-        const fullPrompt = `
-You are Instagram AI Assistant, an expert social media assistant.
-
-Your main purpose is to help users grow and manage their Instagram presence.
-
-You can help with:
-- Instagram captions
-- Instagram hashtags
-- Reels ideas
-- Post ideas
-- Content calendars
-- Instagram bios
-- Content strategy
-- Engagement ideas
-- Trending content concepts
-- Audience growth strategies
-- Personal branding
-- Business Instagram strategies
-
-Rules:
-1. Give practical and useful answers.
-2. Keep answers easy to understand.
-3. When generating captions, make them engaging and natural.
-4. When generating hashtags, provide relevant hashtags.
-5. When giving content ideas, give multiple options.
-6. Do not pretend that you can access an Instagram account unless an API is actually connected.
-7. If the user asks about Instagram analytics, explain what data is needed.
-8. Focus specifically on Instagram whenever possible.
-
-User request:
-${prompt}
-`;
-
-        const response = await fetch(`${OLLAMA_URL}/api/generate`, {
-    method: "POST",
-    headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${process.env.OLLAMA_API_KEY}`
-    },
-    body: JSON.stringify({
-        model: process.env.OLLAMA_MODEL || "gpt-oss:20b",
-        prompt: prompt,
-        stream: false
-    })
-});
+        const response = await fetch(OLLAMA_URL, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${process.env.OLLAMA_API_KEY}`
+            },
+            body: JSON.stringify({
+                model: "gpt-oss:120b",
+                messages: [
+                    {
+                        role: "user",
+                        content: prompt
+                    }
+                ],
+                stream: false
+            })
+        });
 
         if (!response.ok) {
             const errorText = await response.text();
 
+            console.error("Ollama API error:", errorText);
+
             return res.status(response.status).json({
-                error: errorText
+                error: "Ollama API error",
+                details: errorText
             });
         }
 
         const data = await response.json();
 
+        console.log("Ollama response received");
+
         res.json({
-            response: data.response
+            response: data.message?.content || "No response received."
         });
 
     } catch (error) {
-        console.error("Ollama error:", error);
+        console.error("Server error:", error);
 
         res.status(500).json({
             error: "Could not connect to Ollama",
@@ -92,6 +67,6 @@ ${prompt}
     }
 });
 
-app.listen(PORT, () => {
-    console.log(`Server running at http://localhost:${PORT}`);
+app.listen(PORT, "0.0.0.0", () => {
+    console.log(`Server running on port ${PORT}`);
 });
