@@ -7,10 +7,6 @@ app.use(express.json());
 app.use(express.static("public"));
 
 const PORT = process.env.PORT || 3000;
-
-app.listen(PORT, "0.0.0.0", () => {
-    console.log(`Server running on port ${PORT}`);
-});
 const OLLAMA_URL = "http://localhost:11434";
 app.get("/auth/instagram/callback", (req, res) => {
     console.log("Instagram callback received");
